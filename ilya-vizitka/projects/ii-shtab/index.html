@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ИИ-штаб компании под ключ · Илья AI</title>
+<meta name="description" content="Корпоративный ИИ-штаб: датасет компании (документы → чанки → индекс) + связка ролевых агентов под конкретные задачи + демо-витрина. Демо на реальном бизнесе «Вектор колибри»: ответы строго по документам, с цитатами-источниками и честным отказом при отсутствии данных." />
+<meta name="theme-color" content="#0a0a0a" />
+<style>
+  :root {
+    --bg: #0a0a0a; --ink: #f5f5f7; --ink-2: #a8a8b3; --ink-3: #6b6b76;
+    --accent: #5eead4; --accent-2: #2dd4bf; --warn: #f59e0b; --danger: #ef4444;
+    --line: rgba(245,245,247,.08); --line-2: rgba(245,245,247,.14);
+    --mono: ui-monospace, "JetBrains Mono", monospace;
+    --serif: "Cormorant Garamond", "Playfair Display", "Times New Roman", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; }
+  a { color: inherit; text-decoration: none; }
+
+  .topbar { padding: 18px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .topbar a { color: var(--ink-2); }
+  .topbar .crumbs span { margin: 0 8px; color: var(--ink-3); }
+  .topbar .crumbs a:hover { color: var(--accent); }
+
+  .demo-hero { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; padding: 80px 0 60px; text-align: center; position: relative; overflow: hidden; }
+  .demo-hero::before { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.92) 78%, var(--bg) 100%),
+    url('../../assets/photos/hub-iishtab.jpg') center/cover no-repeat;
+    pointer-events: none; }
+  .demo-hero > .wrap { position: relative; z-index: 1; }
+  .demo-hero .pretitle { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .2em; margin-bottom: 24px; }
+  .demo-hero h1 { font-size: clamp(44px, 7vw, 100px); line-height: .98; font-weight: 700; letter-spacing: -.04em; margin: 0 0 24px; }
+  .demo-hero h1 em { font-style: italic; font-family: var(--serif); font-weight: 400; color: var(--accent); }
+  .demo-hero p { font-size: 18px; color: var(--ink-2); max-width: 680px; margin: 0 auto 36px; line-height: 1.6; }
+  .demo-hero .ctas { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 999px; font-size: 14px; font-weight: 500; transition: all .2s; border: 1px solid transparent; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #0a0a0a; }
+  .btn.primary:hover { background: var(--accent-2); }
+  .btn.ghost { background: rgba(10,10,10,.5); border-color: var(--line-2); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  section { padding: 100px 0; border-top: 1px solid var(--line); }
+  .h-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .15em; }
+  h2.h { font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 700; letter-spacing: -.025em; margin: 16px 0 16px; max-width: 800px; }
+  h2.h em { font-style: italic; font-family: var(--serif); font-weight: 400; color: var(--accent); }
+  .h-sub { color: var(--ink-2); max-width: 680px; font-size: 16px; margin: 0 0 48px; line-height: 1.6; }
+
+  /* Pack anatomy */
+  .anatomy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .an-item { background: #050505; border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: all .2s; }
+  .an-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .an-item .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; margin-bottom: 14px; background: rgba(94,234,212,.12); color: var(--accent); }
+  .an-item h3 { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+  .an-item .role { font-family: var(--mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 8px; }
+  .an-item p { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+  @media (max-width: 900px) { .anatomy { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .anatomy { grid-template-columns: 1fr; } }
+
+  /* Pipeline figure */
+  .pack-figure { border: 1px solid var(--line-2); border-radius: 18px; background: linear-gradient(160deg,#0d1216,#0a0a0a 60%); padding: 34px; position: relative; overflow: hidden; }
+  .pack-figure::after { content: ""; position: absolute; inset: 0; background: radial-gradient(600px 300px at 80% -10%, rgba(94,234,212,.08), transparent); pointer-events: none; }
+  .pipe { display: flex; flex-direction: column; gap: 0; position: relative; z-index: 1; }
+  .pnode { display: flex; align-items: center; gap: 12px; background: #0a0a0a; border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; }
+  .pnode .ix { font-family: var(--mono); font-size: 11px; color: var(--accent); width: 34px; flex: none; }
+  .pnode .nm { font-size: 15px; font-weight: 500; }
+  .pnode .ds { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .plink { height: 26px; width: 1px; background: var(--accent-2); margin-left: 47px; animation: pipeGlow 2.4s ease-in-out infinite; }
+  @keyframes pipeGlow { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+  .pack-two { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+  @media (max-width: 900px) { .pack-two { grid-template-columns: 1fr; } }
+
+  /* Case demo chat */
+  .demo-chat { border: 1px solid var(--line-2); border-radius: 18px; background: #0d0d10; padding: 28px 30px; display: grid; gap: 14px; }
+  .msg { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; background: #0a0a0a; }
+  .msg .from { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 6px; }
+  .msg.staff .from { color: var(--accent-2); }
+  .msg.bot .from { color: var(--accent); }
+  .msg p { font-size: 14px; margin: 0; color: var(--ink-2); }
+  .srcs { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .srcs span { border: 1px solid rgba(94,234,212,.35); border-radius: 999px; padding: 2px 9px; color: var(--accent); }
+  .msg.no .srcs span { border-color: rgba(230,110,110,.4); color: #ff9d9d; }
+
+  /* Numbers */
+  .numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 28px 0; }
+  .numbers div { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #0a0a0a; color: var(--ink-3); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .numbers b { display: block; font-size: 24px; color: var(--ink); font-weight: 500; margin: 4px 0 2px; letter-spacing: 0; text-transform: none; }
+
+  .case-card { border: 1px solid var(--line-2); border-radius: 18px; padding: 36px; background: #0d0d10; }
+  .before-after { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: stretch; margin: 26px 0; }
+  .ba-col { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: #0a0a0a; }
+  .ba-col.st { border-color: rgba(94,234,212,.5); }
+  .ba-col h4 { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin: 0 0 12px; text-transform: uppercase; letter-spacing: .14em; }
+  .ba-col.st h4 { color: var(--accent); }
+  .ba-big { font-size: clamp(34px, 5vw, 56px); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
+  .ba-big em { font-style: normal; font-family: var(--serif); color: var(--accent); font-size: .55em; }
+  .ba-arrow { align-self: center; font-size: 28px; color: var(--accent-2); }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .tools span { font-family: var(--mono); font-size: 11px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { background: #050505; border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: all .2s; }
+  .step:hover { border-color: var(--accent); }
+  .step .n { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .step h3 { font-size: 17px; font-weight: 600; margin: 10px 0 6px; }
+  .step p { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+
+  /* Red lines */
+  .redlines { border: 1px solid rgba(230,110,110,.35); border-radius: 16px; padding: 28px 30px; background: rgba(230,110,110,.05); }
+  .redlines h3 { font-size: 17px; color: #ff9d9d; margin: 0 0 12px; }
+  .redlines ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; line-height: 1.9; }
+
+  .note { background: linear-gradient(180deg, transparent, rgba(94,234,212,.06)); border-top: 1px solid var(--line-2); padding: 60px 0; text-align: center; }
+  .note p { font-family: var(--serif); font-size: 24px; font-style: italic; color: var(--ink-2); max-width: 640px; margin: 0 auto 24px; line-height: 1.4; }
+  .note .ctas { display: inline-flex; gap: 12px; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.4, 0, .2, 1), transform .8s cubic-bezier(.4, 0, .2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body><a class="logo-badge" href="../../index.html" aria-label="Илья AI — на главную"><img src="../../assets/favicon-64.png" alt="Логотип — колибри"></a>
+<style>
+.logo-badge{position:fixed;top:16px;left:16px;z-index:9999;display:block;line-height:0;border-radius:12px;padding:5px;background:rgba(8,10,15,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(94,234,212,.35);animation:badgeGlow 4.5s ease-in-out infinite;}
+.logo-badge img{width:40px;height:40px;border-radius:8px;display:block;}
+.logo-badge:hover{border-color:rgba(94,234,212,.75);}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 14px rgba(94,234,212,.18),0 0 34px rgba(94,234,212,.08)}50%{box-shadow:0 0 26px rgba(94,234,212,.38),0 0 60px rgba(94,234,212,.16)}}
+</style>
+<style>.wrap{padding-top:84px}</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumbs">
+      <a href="../../index.html">Портфолио</a>
+      <span>›</span>
+      <span>Кейс: ИИ-штаб компании под ключ</span>
+    </div>
+    <div>// кейс · корп. датасет · ролевые агенты · демо-витрина</div>
+  </div>
+</div>
+
+<section class="demo-hero reveal" style="border-top:none;">
+  <div class="wrap">
+    <div class="pretitle">// кейс 09 · ии-штаб компании под ключ</div>
+    <h1>ИИ-штаб <em>компании</em></h1>
+    <p>Корпоративный датасет из документов компании + связка ролевых агентов под конкретные задачи + демо-витрина. Агенты отвечают строго по документам: цитаты-источники к каждому ответу и честный отказ, если данных нет.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#case">Показать демо →</a>
+      <a class="btn ghost" href="../../index.html">← Назад в портфолио</a>
+    </div>
+  </div>
+</section>
+
+<section id="pack" class="reveal">
+  <div class="wrap">
+    <div class="h-eyebrow">// что внутри пакета</div>
+    <h2 class="h">Датасет, агенты, витрина — <em>и человек у руля.</em></h2>
+    <p class="h-sub">Не один «умный бот», а система: база знаний компании + несколько агентов-ролей + витрина, где руководитель видит работу своими глазами.</p>
+
+    <div class="pack-two">
+      <div class="pack-figure">
+        <div class="pipe">
+          <div class="pnode"><span class="ix">01</span><span><span class="nm">Документы клиента</span>&nbsp;<span class="ds">регламенты · КП · планы · отчёты</span></span></div>
+          <div class="plink"></div>
+          <div class="pnode"><span class="ix">02</span><span><span class="nm">Корпоративный датасет</span>&nbsp;<span class="ds">чанки · индекс · поиск по разделам</span></span></div>
+          <div class="plink"></div>
+          <div class="pnode"><span class="ix">03</span><span><span class="nm">Ролевые агенты</span>&nbsp;<span class="ds">каждой роли — своя задача и промт</span></span></div>
+          <div class="plink"></div>
+          <div class="pnode"><span class="ix">04</span><span><span class="nm">Демо-витрина</span>&nbsp;<span class="ds">граф знаний · живой вопрос-ответ</span></span></div>
+          <div class="plink"></div>
+          <div class="pnode" style="opacity:.55;border-style:dashed;"><span class="ix">05</span><span><span class="nm">Человек</span>&nbsp;<span class="ds">приёмка · решение · слово</span></span></div>
+        </div>
+      </div>
+      <div class="anatomy" style="grid-template-columns:1fr;">
+        <div class="an-item">
+          <div class="ico">▣</div>
+          <div class="role">// база</div>
+          <h3>Корпоративный датасет</h3>
+          <p>Документы компании разбираются на чанки и собираются в поисковый индекс — с конвейером дедупликации и приёмкой в цифрах, а не «на глаз».</p>
+        </div>
+        <div class="an-item">
+          <div class="ico">◐</div>
+          <div class="role">// роли</div>
+          <h3>Связка ролевых агентов</h3>
+          <p>Маркетинг-план, анализ запросов, дайджест — каждый агент решает свою задачу по документам компании, а не «в среднем по интернету».</p>
+        </div>
+        <div class="an-item">
+          <div class="ico">◈</div>
+          <div class="role">// витрина</div>
+          <h3>Демо-витрина с графом</h3>
+          <p>Живой интерфейс: руководитель задаёт вопрос — штаб отвечает с источниками за секунды. Продать внедрение проще, когда его видно.</p>
+        </div>
+        <div class="an-item">
+          <div class="ico">⏸</div>
+          <div class="role">// тормоз</div>
+          <h3>Человек — приёмка</h3>
+          <p>Агенты готовят, человек решает. Никаких действий наружу без подтверждения — красная линия каждого внедрения.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="case" class="reveal">
+  <div class="wrap">
+    <div class="h-eyebrow">// реальное демо</div>
+    <h2 class="h">Отвечает <em>только</em> по документам компании.</h2>
+    <p class="h-sub">Демо-пакет собран на живом бизнесе «Вектор колибри»: 11 документов → 95 чанков, три агента, витрина с живыми ответами. Приёмка — программная (Playwright + замеры latency).</p>
+
+    <div class="numbers">
+      <div><b>11 → 95</b>документов → чанков</div>
+      <div><b>3</b>ролевых агента</div>
+      <div><b>7–12 с</b>живой ответ с источниками</div>
+      <div><b>0</b>ответов без источника</div>
+    </div>
+
+    <div class="demo-chat">
+      <div class="msg staff"><div class="from">// сотрудник</div><p>Какой у нас тариф на ведение бухучёта для ИП на УСН и что входит?</p></div>
+      <div class="msg bot"><div class="from">// ии-штаб · ответ по документам</div><p>По тарифному листу: ведение для ИП на УСН — от N ₽/мес, входит подготовка и сдача декларации, расчёт авансовых платежей, банк-клиент. Детали расчёта сверх объёма — по прайс-листу, раздел «Доп. услуги».</p>
+        <div class="srcs"><span>тарифный лист §2</span><span>прайс-лист §5</span></div></div>
+      <div class="msg staff"><div class="from">// сотрудник</div><p>А есть у нас опыт работы с 54-ФЗ маркировкой «Честный знак»?</p></div>
+      <div class="msg bot no"><div class="from">// ии-штаб · честный отказ</div><p>В переданных документах данных по маркировке «Честный знак» не найдено. Ответить не могу — нужен документ или уточнение от компании.</p>
+        <div class="srcs"><span>поиск: 0 совпадений</span></div></div>
+    </div>
+
+    <div class="case-card" style="margin-top:16px;">
+      <h3 style="font-size:20px;font-weight:600;margin:0 0 8px;">Честный refusal = анти-галлюцинация</h3>
+      <p style="color:var(--ink-2);font-size:14px;margin:0;line-height:1.6;">Главное свойство штаба — он не придумывает. Нет данных в базе → агент прямо говорит «данных нет». Именно это отличает корпоративный ИИ-штаб от чат-бота «на подхвате»: в бизнес-контексте фантазия модели хуже, чем честный отказ.</p>
+      <div class="tools">
+        <span class="tool">корп. датасет</span>
+        <span class="tool">RAG-поиск</span>
+        <span class="tool">ролевые агенты</span>
+        <span class="tool">витрина-граф</span>
+        <span class="tool">152-ФЗ · локально</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="deploy" class="reveal">
+  <div class="wrap">
+    <div class="h-eyebrow">// развёртывание</div>
+    <h2 class="h">Локально или гибрид — <em>решают данные.</em></h2>
+    <p class="h-sub">Датасет компании — это коммерческая тайна и персональные данные. Схему развёртывания выбирает чувствительность, а не мода: полностью локально (Ollama/Qwen на вашем железе), гибрид с шлюзом обезличивания или контур в РФ-юрисдикции по 152-ФЗ.</p>
+
+    <div class="steps">
+      <div class="step"><div class="n">// 01</div><h3>Собираем датасет</h3><p>Документы компании → чанки → индекс. Приёмка в цифрах: сколько чанков, какие разделы, целостность.</p></div>
+      <div class="step"><div class="n">// 02</div><h3>Назначаем роли</h3><p>Под ваши задачи — 2–5 агентов: маркетинг, анализ запросов, дайджест, контроль качества. У каждой роли свой промт и права.</p></div>
+      <div class="step"><div class="n">// 03</div><h3>Поднимаем витрину</h3><p>Демо-витрина с графом знаний и живым вопрос-ответом → руководитель видит работу до контракта.</p></div>
+      <div class="step"><div class="n">// 04</div><h3>Проверяем evals</h3><p>Эталонные вопросы-ответы прогоняются автоматически: качество в цифрах, регресс ловится до клиента.</p></div>
+      <div class="step"><div class="n">// 05</div><h3>Пополнение по ходу</h3><p>Новые документы и решения добавляются в датасет штатным конвейером — штаб умнеет со временем.</p></div>
+      <div class="step"><div class="n">// 06</div><h3>Поддержка</h3><p>Мониторинг, обновление индекса, прогоны evals, доработки ролей. Ежемесячная подписка.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="reveal">
+  <div class="wrap">
+    <div class="redlines">
+      <h3>Красные линии ИИ-штаба</h3>
+      <ul>
+        <li>Агенты отвечают строго по документам компании; нет данных — честный отказ, а не сочинение.</li>
+        <li>Корп. датасет не выгружается наружу и не используется в чужих моделях без явного разрешения.</li>
+        <li>Любое действие наружу (отправка, публикация, изменение записей) — только через подтверждение человека.</li>
+        <li>Персональные данные — в контуре РФ по 152-ФЗ; для чувствительных данных — полностью локальный запуск.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="note reveal">
+  <div class="wrap">
+    <p>«Корпоративный штаб начинается не с модели, а с датасета компании — и с честного отказа там, где данных нет.»</p>
+    <div class="ctas">
+      <a class="btn primary" href="../../index.html#contact">Заказать бесплатный аудит →</a>
+      <a class="btn ghost" href="../ai-agents/index.html">Смежная услуга: AI-агенты →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0, rootMargin: '0px 0px -50px 0px' });
+    els.forEach(el => io.observe(el));
+    setTimeout(() => {
+      els.forEach(el => { if (!el.classList.contains('in')) el.classList.add('in'); });
+    }, 1500);
+  })();
+</script>
+
+</body>
+</html>
