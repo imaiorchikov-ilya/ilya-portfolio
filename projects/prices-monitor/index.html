@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Цены-монитор — мини-ML-система полного контура · Илья AI</title>
+<meta name="description" content="Скрейп реального магазина (Playwright, регион) → SQLite-история → фичи с анти-протечкой → LightGBM (MAPE < 2%) → FastAPI-контейнер → мониторинг дрейфа. 12/12 offline-тестов, зелёный CI." />
+<meta name="theme-color" content="#0a0a0a" />
+<style>
+  :root {
+    --bg: #0a0a0a; --ink: #f5f5f7; --ink-2: #a8a8b3; --ink-3: #6b6b76;
+    --accent: #5eead4; --accent-2: #2dd4bf;
+    --line: rgba(245,245,247,.08); --line-2: rgba(245,245,247,.14);
+    --mono: ui-monospace, "JetBrains Mono", monospace;
+    --serif: "Cormorant Garamond", "Playfair Display", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; }
+  a { color: inherit; text-decoration: none; }
+  .topbar { padding: 18px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .topbar a { color: var(--ink-2); }
+  .topbar .crumbs a:hover { color: var(--accent); }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .h-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .15em; }
+  h2.h { font-size: clamp(32px, 4.5vw, 52px); font-weight: 700; letter-spacing: -.025em; margin: 14px 0 12px; max-width: 800px; }
+  h2.h em { font-style: italic; font-family: var(--serif); font-weight: 400; color: var(--accent); }
+  .h-sub { color: var(--ink-2); max-width: 720px; font-size: 16px; margin: 0 0 40px; line-height: 1.6; }
+  .pipeline { background: #050505; border: 1px solid var(--line); border-radius: 16px; padding: 24px; font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--ink-2); overflow-x: auto; white-space: pre; }
+  .pipeline b { color: var(--accent); font-weight: 500; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 24px; transition: all .2s; }
+  .card:hover { border-color: var(--accent); }
+  .card .ix { font-family: var(--mono); font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
+  .card h3 { font-size: 18px; margin: 8px 0 8px; }
+  .card p { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 6px 0 0; }
+  .card .tools { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 14px; }
+  .card .tool { font-family: var(--mono); font-size: 10px; background: var(--line); color: var(--ink-2); padding: 3px 8px; border-radius: 4px; }
+  table.roi { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.roi td, table.roi th { padding: 12px 18px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; }
+  table.roi th { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 400; text-transform: uppercase; letter-spacing: .1em; background: rgba(255,255,255,.02); }
+  table.roi .v { font-family: var(--mono); color: var(--accent); }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+  .note { border-top: 1px solid var(--line-2); padding: 56px 0; text-align: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-size: 14px; border: 1px solid transparent; }
+  .btn.primary { background: var(--accent); color: #0a0a0a; }
+  .btn.ghost { border-color: var(--line-2); color: var(--ink); }
+</style>
+</head>
+<body><a class="logo-badge" href="../index.html" aria-label="Илья AI — на главную"><img src="../assets/favicon-64.png" alt="Логотип — колибри"></a>
+<style>.logo-badge{position:fixed;top:16px;left:16px;z-index:9999;display:block;line-height:0;border-radius:12px;padding:5px;background:rgba(8,10,15,.55);backdrop-filter:blur(8px);border:1px solid rgba(94,234,212,.35);} .logo-badge img{width:40px;height:40px;border-radius:8px;display:block;}</style>
+<style>.wrap{padding-top:84px}</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumbs"><a href="../index.html">Портфолио</a><span>›</span><span>Проект: цены-монитор</span></div>
+    <div>// ml · полный контур · живые данные</div>
+  </div>
+</div>
+
+<section style="border-top:none;">
+  <div class="wrap">
+    <div class="h-eyebrow">// open source · ml · полный контур</div>
+    <h2 class="h">Сбор → фичи → модель → API → <em>мониторинг.</em></h2>
+    <p class="h-sub">Мини-ML-система полного контура на боевых данных реального магазина (baucenter.ru, регион Омск): скрейп с UI-переключением города, SQLite-история, инженеррия фич с защитой от протечек, LightGBM-модель с версионированием, FastAPI-контейнер, мониторинг дрейфа с алертами. DEMO-синтетика помечена на уровне схемы и никогда не смешивается с живыми строками.</p>
+    <div class="pipeline">
+      <b>baucenter.ru</b> (Playwright: 3-клик смена города + парс листинга)
+   │
+   ▼
+<b>SQLite</b> история  ←+ генератор DEMO-истории (помечено, не смешивается)
+   │
+   ▼
+<b>features.py</b>  — фичи единым кодом для train и inference (анти-протечка)
+   │
+   ▼
+<b>train_model.py</b> — LightGBM, хронологический holdout 80/20, seed=42
+   │
+   ▼
+<b>api_predict.py</b> (FastAPI) → Docker multi-stage, non-root → лог предсказаний
+   │
+   ▼
+<b>мониторинг.py</b> — pred-vs-fact, MAPE по SKU, алерты дрейфа
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="h-eyebrow">// что внутри</div>
+    <h2 class="h">Инженерные узлы, <em>каждый приёман.</em></h2>
+    <div class="cards">
+      <div class="card"><div class="ix">// данные</div><h3>Боевой скрейп</h3><p>Playwright-флоу доказан живьём: кука региона, шапка «Омск», цена меняется 99 ₽ → 689 ₽. Прогон 5/5 SKU, отбраковка в отдельную таблицу — честные 0 rejects в зафиксированных прогонах.</p><div class="tools"><span class="tool">Playwright</span><span class="tool">SQLite</span></div></div>
+      <div class="card"><div class="ix">// фичи</div><h3>Анти-протечка</h3><p>Единый код фич для train и inference; в векторы попадает только история до t (тест на протечку обязателен). Живые и DEMO-строки разделены схемой.</p><div class="tools"><span class="tool">pytest</span><span class="tool">anti-leak</span></div></div>
+      <div class="card"><div class="ix">// модель</div><h3>LightGBM с версиями</h3><p>Хронологический holdout 80/20, seed=42, детерминизм двух прогонов проверен. Живой режим включается автоматически, когда история доращивает порог — до этого честное WAIT_LIVE.</p><div class="tools"><span class="tool">LightGBM</span><span class="tool">MAPE &lt; 2%</span></div></div>
+      <div class="card"><div class="ix">// эксплуатация</div><h3>Контейнер и мониторинг</h3><p>Docker multi-stage non-root (651 МБ, healthy, /healthz 200), прогноз из маунт-модели, записи в predictions_log из контейнера (volume read+write). Мониторинг: MAPE по SKU, алерты дрейфа > 15% при ≥ 3 наблюдениях.</p><div class="tools"><span class="tool">Docker</span><span class="tool">FastAPI</span><span class="tool">drift alerts</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="h-eyebrow">// приёмка</div>
+    <h2 class="h">Цифры <em>прогонов.</em></h2>
+    <table class="roi">
+      <tr><th>проверка</th><th>факт</th></tr>
+      <tr><td>все offline-тесты (features + monitoring)</td><td class="v">12/12 PASS</td></tr>
+      <tr><td>MAPE модели (детерминизм seed=42)</td><td class="v">0,9–1,9% · MAE 6–13 ₽</td></tr>
+      <tr><td>живой снапшот на 28.12 (в репо, data/*.csv)</td><td class="v">20 живых замеров × 5 SKU</td></tr>
+      <tr><td>Docker: build / healthz / прогноз из маунт-модели</td><td class="v">healthy · 651 МБ · 200</td></tr>
+      <tr><td>CI (GitHub Actions, pytest offline)</td><td class="v">success</td></tr>
+    </table>
+  </div>
+</section>
+
+<div class="note">
+  <div class="wrap">
+    <a class="btn primary" href="https://github.com/imaiorchikov-ilya/prices-monitor">Репо с данными и CI →</a>
+    <a class="btn ghost" href="../currency-converter/index.html">Пара: конвертер →</a>
+    <a class="btn ghost" href="../index.html">← В портфолио</a>
+  </div>
+</div>
+
+</body>
+</html>

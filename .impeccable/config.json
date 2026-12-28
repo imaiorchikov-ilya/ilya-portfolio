@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "projects/currency-converter/index.html"
+        ],
+        "createdAt": "2026-12-28T11:22:06.854Z",
+        "reason": "Существующий канон витрины портфолио: та же сериф-италика h2.h em и 10-11px mono-чипсы во всех кейс-страницах сайта (automation, chatbot и др.), стиль приёман Ильёй; слово Ильи 28.12: «оформи блоки в портфолио как у всех проектов»"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "projects/currency-converter/index.html"
+        ],
+        "createdAt": "2026-12-28T11:22:07.144Z",
+        "reason": "Существующий канон витрины портфолио: та же сериф-италика h2.h em и 10-11px mono-чипсы во всех кейс-страницах сайта (automation, chatbot и др.), стиль приёман Ильёй; слово Ильи 28.12: «оформи блоки в портфолио как у всех проектов»"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "projects/currency-converter/index.html"
+        ],
+        "createdAt": "2026-12-28T11:22:07.262Z",
+        "reason": "Существующий канон витрины портфолио: та же сериф-италика h2.h em и 10-11px mono-чипсы во всех кейс-страницах сайта (automation, chatbot и др.), стиль приёман Ильёй; слово Ильи 28.12: «оформи блоки в портфолио как у всех проектов»"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "projects/ad-generator/index.html"
+        ],
+        "createdAt": "2026-12-28T11:22:07.347Z",
+        "reason": "Существующий канон витрины портфолио: та же сериф-италика h2.h em и 10-11px mono-чипсы во всех кейс-страницах сайта (automation, chatbot и др.), стиль приёман Ильёй; слово Ильи 28.12: «оформи блоки в портфолио как у всех проектов»"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "projects/ad-generator/index.html"
+        ],
+        "createdAt": "2026-12-28T11:22:07.675Z",
+        "reason": "Существующий канон витрины портфолио: та же сериф-италика h2.h em и 10-11px mono-чипсы во всех кейс-страницах сайта (automation, chatbot и др.), стиль приёман Ильёй; слово Ильи 28.12: «оформи блоки в портфолио как у всех проектов»"
+      }
+    ]
+  }
+}
