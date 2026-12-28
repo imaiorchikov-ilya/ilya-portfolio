@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#0a0a0a" />
 <style>
   :root {
-    --bg: #0a0a0a; --ink: #f5f5f7; --ink-2: #a8a8b3; --ink-3: #6b6b76;
+    --bg: #0a0a0a; --ink: #f5f5f7; --ink-2: #c2c2cc; --ink-3: #8f8f9a;
     --accent: #5eead4; --accent-2: #2dd4bf;
-    --line: rgba(245,245,247,.08); --line-2: rgba(245,245,247,.14);
+    --line: rgba(245,245,247,.09); --line-2: rgba(245,245,247,.16);
     --mono: ui-monospace, "JetBrains Mono", monospace;
     --serif: "Cormorant Garamond", "Playfair Display", serif;
   }
@@ -46,6 +46,22 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-size: 14px; border: 1px solid transparent; }
   .btn.primary { background: var(--accent); color: #0a0a0a; }
   .btn.ghost { border-color: var(--line-2); color: var(--ink); }
+  /* KPI-полоса в герое */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 720px; margin: 42px auto 0; }
+  .kpi { border: 1px solid var(--line-2); border-radius: 14px; padding: 20px 18px; background: rgba(255,255,255,.02); text-align: center; }
+  .kpi .v { font-size: clamp(26px, 3.4vw, 40px); font-weight: 700; letter-spacing: -.02em; color: var(--accent); }
+  .kpi .l { font-family: var(--mono); font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .1em; margin-top: 8px; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: 1fr; } }
+  /* Flow контура: ноды с иконками */
+  .pipe { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 0 auto; }
+  .pipe .step { display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: center; padding: 16px 20px; background: #0a0a0a; border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .2s; }
+  .pipe .step:hover { border-color: var(--accent); }
+  .pipe .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0a0a0a; font-weight: 600; }
+  .pipe .step:nth-child(odd) .ico { background: linear-gradient(135deg, #818cf8, #6366f1); color: white; }
+  .pipe .nm { font-size: 15px; font-weight: 600; }
+  .pipe .ds { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.45; }
+  .pipe .arrow { text-align: center; color: var(--accent); font-size: 16px; opacity: .8; line-height: 1; }
+
 </style>
 </head>
 <body><a class="logo-badge" href="../index.html" aria-label="Илья AI — на главную"><img src="../assets/favicon-64.png" alt="Логотип — колибри"></a>
@@ -63,24 +79,30 @@
   <div class="wrap">
     <div class="h-eyebrow">// open source · ml · полный контур</div>
     <h2 class="h">Сбор → фичи → модель → API → <em>мониторинг.</em></h2>
-    <p class="h-sub">Мини-ML-система полного контура на боевых данных реального магазина (baucenter.ru, регион Омск): скрейп с UI-переключением города, SQLite-история, инженеррия фич с защитой от протечек, LightGBM-модель с версионированием, FastAPI-контейнер, мониторинг дрейфа с алертами. DEMO-синтетика помечена на уровне схемы и никогда не смешивается с живыми строками.</p>
-    <div class="pipeline">
-      <b>baucenter.ru</b> (Playwright: 3-клик смена города + парс листинга)
-   │
-   ▼
-<b>SQLite</b> история  ←+ генератор DEMO-истории (помечено, не смешивается)
-   │
-   ▼
-<b>features.py</b>  — фичи единым кодом для train и inference (анти-протечка)
-   │
-   ▼
-<b>train_model.py</b> — LightGBM, хронологический holdout 80/20, seed=42
-   │
-   ▼
-<b>api_predict.py</b> (FastAPI) → Docker multi-stage, non-root → лог предсказаний
-   │
-   ▼
-<b>мониторинг.py</b> — pred-vs-fact, MAPE по SKU, алерты дрейфа
+    <p class="h-sub">Мини-ML-система полного контура на боевых данных реального магазина (baucenter.ru, регион Омск): скрейп с UI-переключением города, SQLite-история, инженерия фич с защитой от протечек, LightGBM-модель с версионированием, FastAPI-контейнер, мониторинг дрейфа с алертами. DEMO-синтетика помечена на уровне схемы и никогда не смешивается с живыми строками.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">0,9–1,9%</div><div class="l">MAPE модели (seed=42)</div></div>
+      <div class="kpi"><div class="v">35</div><div class="l">живых замеров × 5 SKU</div></div>
+      <div class="kpi"><div class="v">12/12</div><div class="l">offline-тестов · CI success</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="h-eyebrow">// контур</div>
+    <h2 class="h">Пять узлов, <em>замкнутых в круг.</em></h2>
+    <p class="h-sub">Каждый узел — отдельный скрипт с собственной приёмкой; данные текут в одну сторону, мониторинг замыкает цикл на планировщик.</p>
+    <div class="pipe">
+      <div class="step"><div class="ico">✈</div><div><div class="nm">1 · Сбор</div><div class="ds">Playwright: 3-клик смена города на Омск + парс листинга Бауцентра; отбраковка в отдельную таблицу</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="ico">▤</div><div><div class="nm">2 · История</div><div class="ds">SQLite: живые строки и DEMO-синтетика разделены схемой, никогда не смешиваются</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="ico">◈</div><div><div class="nm">3 · Фичи</div><div class="ds">Единый код для train и inference; анти-протечка: в векторах только история до текущего момента</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="ico">⚙</div><div><div class="nm">4 · Модель + API</div><div class="ds">LightGBM (holdout 80/20, seed=42, версии моделей) → FastAPI в Docker multi-stage, non-root</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="ico">✦</div><div><div class="nm">5 · Мониторинг</div><div class="ds">pred-vs-fact, MAPE по SKU, алерты дрейфа &gt; 15% — замыкание цикла на планировщик</div></div></div>
     </div>
   </div>
 </section>
@@ -106,7 +128,7 @@
       <tr><th>проверка</th><th>факт</th></tr>
       <tr><td>все offline-тесты (features + monitoring)</td><td class="v">12/12 PASS</td></tr>
       <tr><td>MAPE модели (детерминизм seed=42)</td><td class="v">0,9–1,9% · MAE 6–13 ₽</td></tr>
-      <tr><td>живой снапшот на 28.12 (в репо, data/*.csv)</td><td class="v">20 живых замеров × 5 SKU</td></tr>
+      <tr><td>живой снапшот на 28.12 вечер (в репо, data/*.csv)</td><td class="v">35 живых замеров × 7 прогонов × 5 SKU</td></tr>
       <tr><td>Docker: build / healthz / прогноз из маунт-модели</td><td class="v">healthy · 651 МБ · 200</td></tr>
       <tr><td>CI (GitHub Actions, pytest offline)</td><td class="v">success</td></tr>
     </table>
