@@ -1,0 +1,33 @@
+# Секреты и окружения
+.env
+.env.*
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Рабочие артефакты
+out/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Данные и сессии (в публичное репо не подлежит)
+*.xlsx
+*.xls
+*.pdf
+.hh_state*
+
+# Старые бэкапы и тяжёлое (из деплоя 30.09)
+_backup_pre_hero_2026-08-27/
+_harness/
+pdf/
+ilya-vizitka.zip
+nova.zip
+screenshots-2026-08-17/
+screenshots-2026-08-20/
+screenshots/
