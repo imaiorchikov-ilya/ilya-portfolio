@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ad Generator — URL → рекламный пост через LLM · Илья AI</title>
+<meta name="description" content="Веб-приложение: URL сайта → LLM-анализ в трёх углах (оффер, аудитория, доводы) → готовый рекламный пост. Docker multi-stage, провайдер-адаптеры, ключи только в окружении, pytest 9/9, зелёный CI." />
+<meta name="theme-color" content="#0a0a0a" />
+<style>
+  :root {
+    --bg: #0a0a0a; --ink: #f5f5f7; --ink-2: #a8a8b3; --ink-3: #6b6b76;
+    --accent: #5eead4; --accent-2: #2dd4bf;
+    --line: rgba(245,245,247,.08); --line-2: rgba(245,245,247,.14);
+    --mono: ui-monospace, "JetBrains Mono", monospace;
+    --serif: "Cormorant Garamond", "Playfair Display", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; }
+  a { color: inherit; text-decoration: none; }
+  .topbar { padding: 18px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .topbar a { color: var(--ink-2); }
+  .topbar .crumbs a:hover { color: var(--accent); }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .h-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .15em; }
+  h2.h { font-size: clamp(32px, 4.5vw, 52px); font-weight: 700; letter-spacing: -.025em; margin: 14px 0 12px; max-width: 800px; }
+  h2.h em { font-style: italic; font-family: var(--serif); font-weight: 400; color: var(--accent); }
+  .h-sub { color: var(--ink-2); max-width: 720px; font-size: 16px; margin: 0 0 40px; line-height: 1.6; }
+  .shot { border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; max-width: 760px; margin: 0 auto; }
+  .shot img { width: 100%; display: block; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 24px; transition: all .2s; }
+  .card:hover { border-color: var(--accent); }
+  .card .ix { font-family: var(--mono); font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
+  .card h3 { font-size: 18px; margin: 8px 0 8px; }
+  .card p { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 6px 0 0; }
+  .card .tools { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 14px; }
+  .card .tool { font-family: var(--mono); font-size: 10px; background: var(--line); color: var(--ink-2); padding: 3px 8px; border-radius: 4px; }
+  table.roi { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.roi td, table.roi th { padding: 12px 18px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; }
+  table.roi th { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 400; text-transform: uppercase; letter-spacing: .1em; background: rgba(255,255,255,.02); }
+  table.roi .v { font-family: var(--mono); color: var(--accent); }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+  .note { border-top: 1px solid var(--line-2); padding: 56px 0; text-align: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-size: 14px; border: 1px solid transparent; }
+  .btn.primary { background: var(--accent); color: #0a0a0a; }
+  .btn.ghost { border-color: var(--line-2); color: var(--ink); }
+</style>
+</head>
+<body><a class="logo-badge" href="../../index.html" aria-label="Илья AI — на главную"><img src="../../assets/favicon-64.png" alt="Логотип — колибри"></a>
+<style>.logo-badge{position:fixed;top:16px;left:16px;z-index:9999;display:block;line-height:0;border-radius:12px;padding:5px;background:rgba(8,10,15,.55);backdrop-filter:blur(8px);border:1px solid rgba(94,234,212,.35);} .logo-badge img{width:40px;height:40px;border-radius:8px;display:block;}</style>
+<style>.wrap{padding-top:84px}</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumbs"><a href="../../index.html">Портфолио</a><span>›</span><span>Проект: Ad Generator</span></div>
+    <div>// flask · llm-пайплайн · docker · ci</div>
+  </div>
+</div>
+
+<section style="border-top:none;">
+  <div class="wrap">
+    <div class="h-eyebrow">// open source · llm-пайплайн</div>
+    <h2 class="h">URL сайта → <em>рекламный пост.</em></h2>
+    <p class="h-sub">Веб-приложение: LLM разбирает сайт по трём маркетинговым углам (оффер, аудито-
+рия и её боль, доводы и призыв) и собирает готовый рекламный пост. Провайдер —
+подключаемый адаптер: детерминированный демо-режим без ключей и сети или лю-
+бой OpenAI-совместимый эндпоинт; ключ живёт только в окружении. Переработка
+эталонного проекта курса Cursor по production-канонам.</p>
+    <div class="shot"><img src="../../assets/vitriny/vitrina-adgenerator.png" alt="Витрина Ad Generator: финальный рекламный пост из stub-режима"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="h-eyebrow">// что внутри</div>
+    <h2 class="h">Продакшн-разметка <em>поверх эталона.</em></h2>
+    <div class="cards">
+      <div class="card"><div class="ix">// пайплайн</div><h3>Три угла → пост</h3><p>Детерминированные промты: оффер → аудитория → доводы; merge в один пост (хук → два довода → оффер → призыв, до 800 знаков). Каждый шаг принимает провайдера явно — тестируется.</p><div class="tools"><span class="tool">Flask</span><span class="tool">pipeline.py</span></div></div>
+      <div class="card"><div class="ix">// провайдер</div><h3>Адаптер LLM</h3><p>stub: демо-режим без сети и ключей, тот же интерфейс; openai-compat: любой эндпоинт, ключ ТОЛЬКО в env, в коде и в репо его нет. Фабрика fail-fast на неизвестном провайдере.</p><div class="tools"><span class="tool">stub</span><span class="tool">openai-compat</span></div></div>
+      <div class="card"><div class="ix">// docker</div><h3>Продакшн-сборка</h3><p>multi-stage build, non-root, healthcheck, compose с env-драйвом конфига — против курса-эталона «один Dockerfile, жёсткий OpenAI» (таблица сравнения в README).</p><div class="tools"><span class="tool">multi-stage</span><span class="tool">non-root</span><span class="tool">healthcheck</span></div></div>
+      <div class="card"><div class="ix">// качество</div><h3>Тесты и CI</h3><p>9 offline-тестов: эндпоинты, детерминизм stub, порядок merge, fail-fast, healthz. GitHub Actions зеленеет с фикса: тесты без сети, компил-ворота.</p><div class="tools"><span class="tool">pytest 9/9</span><span class="tool">GitHub Actions</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="h-eyebrow">// приёмка</div>
+    <h2 class="h">Цифры <em>прогона.</em></h2>
+    <table class="roi">
+      <tr><th>проверка</th><th>факт</th></tr>
+      <tr><td>POST /generate (демо-режим, stub)</td><td class="v">HTTP 200 · пост собран</td></tr>
+      <tr><td>эндпоинт-тесты pytest</td><td class="v">9/9 PASS</td></tr>
+      <tr><td>stub детерминизм (два прогона)</td><td class="v">идентичны</td></tr>
+      <tr><td>CI (GitHub Actions)</td><td class="v">success</td></tr>
+    </table>
+  </div>
+</section>
+
+<div class="note">
+  <div class="wrap">
+    <a class="btn primary" href="https://github.com/imaiorchikov-ilya/ad-generator">Репо с CI →</a>
+    <a class="btn ghost" href="../currency-converter/index.html">Пара: конвертер →</a>
+    <a class="btn ghost" href="../../index.html">← В портфолио</a>
+  </div>
+</div>
+
+</body>
+</html>
